@@ -1,0 +1,10 @@
+.git
+.research
+NOTES.md
+TASK.md
+QWEN.md
+cmd/scrape-server
+Dockerfile
+compose.yaml
+.dockerignore
+*.md

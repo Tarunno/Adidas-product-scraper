@@ -1,0 +1,1022 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adidas JP · Scraper</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0c0d0f;
+  --surface: #121417;
+  --surface-2: #181b20;
+  --border: #26292f;
+  --text: #e6e7e9;
+  --muted: #777e89;
+  --accent: #8b9cfb;
+  --green: #64d6a2;
+  --red: #f07878;
+  --yellow: #e9bc68;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 Inter, system-ui, sans-serif;
+}
+
+button, textarea { font: inherit; }
+
+button {
+  cursor: pointer;
+  border: 0;
+  transition: .15s ease;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.app {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 38px 60px;
+}
+
+/* Navigation */
+
+.topbar {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 38px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-mark {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -3px;
+  color: white;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 5px;
+}
+
+.brand-product {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* Page heading */
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 25px;
+  gap: 15px;
+}
+
+.page-heading h1 {
+  font-size: 25px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.page-heading p {
+  color: var(--muted);
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+
+/* Workspace */
+
+.workspace {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 34px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 19px;
+  min-width: 0;
+}
+
+.panel-heading {
+  font-size: 12px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.panel-description {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 5px 0 18px;
+}
+
+/* Authentication */
+
+.cookie-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.cookie-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-bottom: 9px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 145px;
+  flex: 1;
+  resize: vertical;
+  background: #0b0d10;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 11px;
+  outline: none;
+  font: 11px/1.7 monospace;
+}
+
+textarea:focus {
+  border-color: #5868a8;
+}
+
+textarea::placeholder {
+  color: #515762;
+}
+
+.cookie-bottom {
+  margin-top: 14px;
+}
+
+.cookie-bottom button {
+  width: 100%;
+}
+
+.cookie-status {
+  display: block;
+  text-align: center;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Buttons */
+
+.btn {
+  padding: 9px 14px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: #e6e8ed;
+  color: #111318;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: white;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #22262d;
+}
+
+/* Scraper */
+
+.scraper-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.scraper-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 10px;
+  color: var(--muted);
+  background: #15181d;
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill.run { color: var(--accent); }
+.pill.done { color: var(--green); }
+.pill.err { color: var(--red); }
+.pill.paused { color: var(--yellow); }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+/* Circular gauges */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 22px 0;
+  margin-bottom: 22px;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.gauge {
+  width: 76px;
+  height: 76px;
+  position: relative;
+}
+
+.gauge svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.gauge circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.gauge .track {
+  stroke: #292d34;
+}
+
+.gauge .arc {
+  stroke-dasharray: 163.36;
+  stroke-dashoffset: 163.36;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .6s ease;
+}
+
+.gauge > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge.blue .arc { stroke: #7199ff; }
+.gauge.purple .arc { stroke: #ae91ff; }
+.gauge.green .arc { stroke: #64d6a2; }
+.gauge.red .arc { stroke: #f07878; }
+
+.metric-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+/* Progress */
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.bar {
+  height: 4px;
+  background: #292d34;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.bar > div {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 10px;
+  transition: width .4s ease;
+}
+
+.state {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.state b { color: var(--text); }
+
+.error {
+  color: var(--red);
+  font-size: 11px;
+  margin-top: 7px;
+  word-break: break-word;
+}
+
+/* Warning banner */
+
+.banner {
+  display: none;
+  padding: 11px 14px;
+  margin-bottom: 17px;
+  background: #211c12;
+  color: var(--yellow);
+  border: 1px solid #514124;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.banner.show { display: block; }
+
+/* Results */
+
+.results-section {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+
+.results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+}
+
+.results-heading h2 {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.results-heading p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 3px 0 0;
+}
+
+.result-count {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tablewrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  min-width: 720px;
+}
+
+th {
+  text-align: left;
+  padding: 12px 13px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  font-weight: 600;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+}
+
+td {
+  padding: 13px;
+  border-top: 1px solid var(--border);
+  color: #b8bec8;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: #14171c;
+}
+
+td.name {
+  white-space: normal;
+  min-width: 240px;
+  font-weight: 550;
+  color: var(--text);
+}
+
+td a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+td a:hover {
+  color: var(--accent);
+}
+
+.empty {
+  color: var(--muted);
+  padding: 35px 0;
+  text-align: center;
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+  .app { padding: 0 20px 45px; }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .cookie-panel textarea {
+    min-height: 100px;
+  }
+}
+
+@media(max-width: 520px) {
+  .app { padding: 0 14px 35px; }
+
+  .topbar { margin-bottom: 25px; }
+
+  .brand-product,
+  .brand-divider { display: none; }
+
+  .page-heading h1 { font-size: 21px; }
+
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+
+  .actions { flex-wrap: wrap; }
+
+  .actions button { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- Navigation -->
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ad.</div>
+      <span class="brand-divider"></span>
+      <span class="brand-name">Scraper</span>
+      <span class="brand-product">/ Japan</span>
+    </div>
+
+    <div class="top-right">
+      <span><span class="live-dot"></span>Local instance</span>
+    </div>
+  </header>
+
+  <!-- Page heading -->
+
+  <div class="page-heading">
+    <div>
+      <h1>Product extraction</h1>
+      <p>Collect and export product data from adidas.jp</p>
+    </div>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <!-- Main workspace -->
+
+  <section class="workspace">
+
+    <!-- Authentication -->
+
+    <div class="panel cookie-panel">
+      <h2 class="panel-heading">Authentication</h2>
+
+      <p class="panel-description">
+        Browser session cookies
+      </p>
+
+      <label class="cookie-label" for="cookie">
+        Cookie header
+      </label>
+
+      <textarea
+        id="cookie"
+        placeholder="geo_ip=...; _abck=...; bm_s=...; ..."
+      ></textarea>
+
+      <div class="cookie-bottom">
+        <button id="saveCookie" class="btn btn-secondary">
+          Save cookies
+        </button>
+
+        <span id="cookieStatus" class="cookie-status">
+          No cookie saved
+        </span>
+      </div>
+    </div>
+
+    <!-- Scraper -->
+
+    <div class="panel scraper-panel">
+
+      <div class="scraper-top">
+        <h2 class="panel-heading">Scraping session</h2>
+        <span id="statePill" class="pill idle">idle</span>
+      </div>
+
+      <div class="actions">
+        <button id="scrap" class="btn btn-primary">
+          Start scraping
+        </button>
+
+        <button id="exportCsv" class="btn btn-secondary">
+          Export CSV ↓
+        </button>
+      </div>
+
+      <!-- Gauge metrics -->
+
+      <div class="metrics">
+
+        <div class="metric">
+          <div class="gauge blue">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="track" cx="32" cy="32" r="26"/>
+              <circle class="arc" id="gaugeDiscovered" cx="32" cy="32" r="26"/>
+            </svg>
+            <span id="stDiscovered">0</span>
+          </div>
+          <div class="metric-label">Discovered</div>
+        </div>
+
+        <div class="metric">
+          <div class="gauge purple">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="track" cx="32" cy="32" r="26"/>
+              <circle class="arc" id="gaugeFetched" cx="32" cy="32" r="26"/>
+            </svg>
+            <span id="stFetched">0</span>
+          </div>
+          <div class="metric-label">Fetched</div>
+        </div>
+
+        <div class="metric">
+          <div class="gauge green">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="track" cx="32" cy="32" r="26"/>
+              <circle class="arc" id="gaugeParsed" cx="32" cy="32" r="26"/>
+            </svg>
+            <span id="stParsed">0</span>
+          </div>
+          <div class="metric-label">Parsed</div>
+        </div>
+
+        <div class="metric">
+          <div class="gauge red">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="track" cx="32" cy="32" r="26"/>
+              <circle class="arc" id="gaugeFailed" cx="32" cy="32" r="26"/>
+            </svg>
+            <span id="stFailed">0</span>
+          </div>
+          <div class="metric-label">Failed</div>
+        </div>
+
+      </div>
+
+      <!-- Overall progress -->
+
+      <div class="progress-info">
+        <span>Fetch progress</span>
+        <span id="progressLabel">Waiting for session</span>
+      </div>
+
+      <div class="bar">
+        <div id="bar"></div>
+      </div>
+
+      <div class="state" id="stateText">—</div>
+      <div class="error" id="lastError"></div>
+
+    </div>
+
+  </section>
+
+  <!-- Results -->
+
+  <section class="results-section">
+
+    <div class="results-heading">
+      <div>
+        <h2>Collected products</h2>
+        <p>Product information extracted from adidas.jp</p>
+      </div>
+
+      <span id="resultCount" class="result-count"></span>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Number</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Rating</th>
+            <th>Reviews</th>
+            <th>Sizes</th>
+          </tr>
+        </thead>
+
+        <tbody id="results">
+          <tr>
+            <td colspan="7" class="empty">No products yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let pollTimer = null;
+let lastState = null;
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(
+      (data.error && data.error.message) || res.statusText
+    );
+  }
+
+  return data;
+}
+
+/* Status */
+
+function setStatePill(state, running) {
+  const el = $('statePill');
+  el.className = 'pill';
+
+  if (state === 'cookie_expired') {
+    el.classList.add('paused');
+    el.textContent = 'paused — new cookie needed';
+  }
+  else if (
+    running ||
+    state === 'discovering' ||
+    state === 'fetching'
+  ) {
+    el.classList.add('run');
+    el.textContent = state;
+  }
+  else if (state === 'done') {
+    el.classList.add('done');
+    el.textContent = 'done';
+  }
+  else if (state === 'error') {
+    el.classList.add('err');
+    el.textContent = 'error';
+  }
+  else {
+    el.classList.add('idle');
+    el.textContent = state || 'idle';
+  }
+}
+
+/* Gauge */
+
+function updateGauge(id, value, total) {
+  const circumference = 2 * Math.PI * 26;
+
+  const percentage = total > 0
+    ? Math.min(100, Math.max(0, value / total * 100))
+    : 0;
+
+  $(id).style.strokeDasharray = circumference;
+  $(id).style.strokeDashoffset =
+    circumference * (1 - percentage / 100);
+}
+
+/* Progress */
+
+function renderProgress(p) {
+  $('stDiscovered').textContent = p.discovered;
+  $('stFetched').textContent = p.fetched;
+  $('stParsed').textContent = p.parsed;
+  $('stFailed').textContent = p.failed;
+
+  // Update circular gauges.
+
+  updateGauge(
+    'gaugeDiscovered',
+    p.discovered,
+    p.total
+  );
+
+  updateGauge(
+    'gaugeFetched',
+    p.fetched,
+    p.total
+  );
+
+  updateGauge(
+    'gaugeParsed',
+    p.parsed,
+    p.total
+  );
+
+  updateGauge(
+    'gaugeFailed',
+    p.failed,
+    p.total
+  );
+
+  // Overall progress.
+
+  const pct = p.total
+    ? Math.min(100, Math.round(p.fetched / p.total * 100))
+    : 0;
+
+  $('bar').style.width = pct + '%';
+
+  $('progressLabel').textContent = p.total
+    ? pct + '%'
+    : 'Waiting for session';
+
+  setStatePill(p.state, p.running);
+
+  $('stateText').innerHTML =
+    'state: <b>' + p.state + '</b> — ' +
+    p.fetched + ' / ' + p.total + ' (' + pct + '%)';
+
+  $('lastError').textContent = p.last_error || '';
+
+  $('scrap').disabled =
+    p.running || p.state === 'cookie_expired';
+
+  // Cookie warnings.
+
+  const banner = $('banner');
+
+  if (p.cookie_expired) {
+    banner.textContent =
+      'Cookies expired or rejected by the WAF. Scraping is paused and everything already scraped is saved. Paste a fresh cookie above and press Save, scraping resumes automatically from where it left off.';
+
+    banner.classList.add('show');
+  }
+  else if (!p.has_cookie) {
+    banner.textContent =
+      'No cookie set yet. Paste browser cookies above and press Save before starting.';
+
+    banner.classList.add('show');
+  }
+  else {
+    banner.classList.remove('show');
+  }
+
+  $('cookieStatus').textContent =
+    p.has_cookie ? 'cookie saved' : 'no cookie saved';
+
+  // Refresh products when scraping finishes.
+
+  if (
+    lastState &&
+    lastState !== 'done' &&
+    p.state === 'done'
+  ) {
+    loadProducts();
+  }
+
+  lastState = p.state;
+}
+
+/* Polling */
+
+async function poll() {
+  try {
+    renderProgress(await api('/api/progress'));
+  }
+  catch (e) {
+    $('stateText').textContent =
+      'progress poll failed: ' + e.message;
+  }
+}
+
+/* Products */
+
+async function loadProducts() {
+  try {
+    const products = await api('/api/products');
+
+    $('resultCount').textContent =
+      products.length ? '(' + products.length + ')' : '';
+
+    const tb = $('results');
+
+    if (!products.length) {
+      tb.innerHTML =
+        '<tr><td colspan="7" class="empty">No products yet.</td></tr>';
+      return;
+    }
+
+    tb.innerHTML = products.map(p => {
+      const price = p.pricing
+        ? '¥' + (p.pricing.price || 0)
+        : '';
+
+      const rating = p.overall_rating
+        ? p.overall_rating.toFixed(1)
+        : '—';
+
+      const sizes =
+        (p.available_sizes || []).join(', ') || '—';
+
+      const name =
+        (p.product_name || '').replace(/</g, '&lt;');
+
+      return '<tr>' +
+        '<td class="name"><a href="' + p.product_url +
+        '" target="_blank" rel="noopener">' + name + '</a></td>' +
+        '<td>' + (p.product_number || '') + '</td>' +
+        '<td>' + (p.category || '') + '</td>' +
+        '<td>' + price + '</td>' +
+        '<td>' + rating + '</td>' +
+        '<td>' + (p.review_count || 0) + '</td>' +
+        '<td>' + sizes + '</td>' +
+        '</tr>';
+
+    }).join('');
+
+  }
+  catch (e) {
+    $('results').innerHTML =
+      '<tr><td colspan="7" class="empty">Failed to load: ' +
+      e.message + '</td></tr>';
+  }
+}
+
+/* Save cookie */
+
+$('saveCookie').onclick = async () => {
+  const cookie = $('cookie').value.trim();
+
+  if (!cookie) {
+    alert('Paste the cookie header first.');
+    return;
+  }
+
+  try {
+    const r = await api('/api/cookie', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ cookie })
+    });
+
+    $('cookie').value = '';
+
+    await poll();
+
+    if (r.resumed) {
+      $('stateText').textContent =
+        'Cookie saved — resuming from checkpoint…';
+    }
+
+  }
+  catch (e) {
+    alert('Save cookie failed: ' + e.message);
+  }
+};
+
+/* Start scraping */
+
+$('scrap').onclick = async () => {
+  try {
+    await api('/api/scrap', {
+      method: 'POST'
+    });
+
+    await poll();
+
+  }
+  catch (e) {
+    alert('Start failed: ' + e.message);
+  }
+};
+
+/* CSV export */
+
+$('exportCsv').onclick = () => {
+  window.location.href = '/api/export.csv';
+};
+
+/* Initialize */
+
+poll();
+loadProducts();
+
+pollTimer = setInterval(poll, 1000);
+
+</script>
+
+</body>
+</html>
+
