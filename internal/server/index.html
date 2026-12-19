@@ -490,6 +490,30 @@ td.name {
   color: var(--text);
 }
 
+td.thumb {
+  width: 56px;
+}
+
+td.thumb img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 5px;
+  display: block;
+}
+
+td.kw {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+td s {
+  color: var(--muted);
+  margin-right: 6px;
+}
+
 td a {
   color: var(--text);
   text-decoration: none;
@@ -707,13 +731,17 @@ td a:hover {
       <table>
         <thead>
           <tr>
+            <th>Image</th>
             <th>Product</th>
             <th>Number</th>
             <th>Category</th>
             <th>Price</th>
             <th>Rating</th>
             <th>Reviews</th>
+            <th>Recommended</th>
+            <th>Sense of size</th>
             <th>Sizes</th>
+            <th>Keywords</th>
           </tr>
         </thead>
 
@@ -731,6 +759,11 @@ td a:hover {
 
 <script>
 const $ = id => document.getElementById(id);
+
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/"/g, '&quot;');
 
 let pollTimer = null;
 let lastState = null;
@@ -912,7 +945,7 @@ async function loadProducts() {
 
     if (!products.length) {
       tb.innerHTML =
-        '<tr><td colspan="7" class="empty">No products yet.</td></tr>';
+        '<tr><td colspan="11" class="empty">No products yet.</td></tr>';
       return;
     }
 
@@ -921,25 +954,49 @@ async function loadProducts() {
         ? '¥' + (p.pricing.price || 0)
         : '';
 
+      const original =
+        p.pricing && p.pricing.original_price > (p.pricing.price || 0)
+          ? '<s>¥' + p.pricing.original_price + '</s>'
+          : '';
+
       const rating = p.overall_rating
         ? p.overall_rating.toFixed(1)
         : '—';
 
+      const recommended = p.recommended_rate
+        ? Math.round(p.recommended_rate) + '%'
+        : '—';
+
+      const sense = p.sense_of_size || '—';
+
       const sizes =
         (p.available_sizes || []).join(', ') || '—';
 
-      const name =
-        (p.product_name || '').replace(/</g, '&lt;');
+      const keywords = p.keywords || '—';
+
+      const image = (p.image_urls && p.image_urls[0]) || '';
 
       return '<tr>' +
-        '<td class="name"><a href="' + p.product_url +
-        '" target="_blank" rel="noopener">' + name + '</a></td>' +
-        '<td>' + (p.product_number || '') + '</td>' +
-        '<td>' + (p.category || '') + '</td>' +
-        '<td>' + price + '</td>' +
+        '<td class="thumb">' +
+        (image
+          ? '<a href="' + esc(p.product_url) +
+            '" target="_blank" rel="noopener"><img src="' +
+            esc(image) + '" alt="" loading="lazy"></a>'
+          : '—') +
+        '</td>' +
+        '<td class="name"><a href="' + esc(p.product_url) +
+        '" target="_blank" rel="noopener">' + esc(p.product_name) +
+        '</a></td>' +
+        '<td>' + esc(p.product_number) + '</td>' +
+        '<td>' + esc(p.category) + '</td>' +
+        '<td>' + original + price + '</td>' +
         '<td>' + rating + '</td>' +
         '<td>' + (p.review_count || 0) + '</td>' +
-        '<td>' + sizes + '</td>' +
+        '<td>' + recommended + '</td>' +
+        '<td>' + esc(sense) + '</td>' +
+        '<td>' + esc(sizes) + '</td>' +
+        '<td class="kw" title="' + esc(p.keywords) + '">' +
+        esc(keywords) + '</td>' +
         '</tr>';
 
     }).join('');
@@ -947,7 +1004,7 @@ async function loadProducts() {
   }
   catch (e) {
     $('results').innerHTML =
-      '<tr><td colspan="7" class="empty">Failed to load: ' +
+      '<tr><td colspan="11" class="empty">Failed to load: ' +
       e.message + '</td></tr>';
   }
 }

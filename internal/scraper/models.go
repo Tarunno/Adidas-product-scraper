@@ -23,7 +23,7 @@ type Product struct {
 	RecommendedRate       float64           `json:"recommended_rate"`
 	SenseOfSize           string            `json:"sense_of_size"`
 	SubRating             SubRatings        `json:"sub_rating"`
-	SizeChart             []SizeChartRow    `json:"size_chart"`
+	SizeChart             *SizeChart        `json:"size_chart"`
 	Reviews               []Review          `json:"reviews"`
 	RelatedProducts       []RelatedProduct  `json:"related_products"`
 	ScrapedAt             time.Time         `json:"scraped_at"`
@@ -44,8 +44,18 @@ type SubRatings struct {
 	Comfort  string `json:"comfort,omitempty"`
 }
 
-// SizeChartRow is one row of a size chart: {"size":"M","chest":"96",...}.
-type SizeChartRow map[string]string
+// SizeChart is an ordered size chart: column headers plus one row of
+// measurement values per size, in the same order as Columns.
+type SizeChart struct {
+	Columns []string       `json:"columns"`
+	Rows    []SizeChartRow `json:"rows"`
+}
+
+// SizeChartRow is one size's measurements, ordered like SizeChart.Columns.
+type SizeChartRow struct {
+	Size   string   `json:"size"`
+	Values []string `json:"values"`
+}
 
 type Review struct {
 	Date        string  `json:"date,omitempty"`
